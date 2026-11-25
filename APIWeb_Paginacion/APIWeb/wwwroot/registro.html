@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registro de cliente · Token Store</title>
+    <link href="vendor/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/css/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css?v=2" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body class="pagina-auth">
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8 col-xl-7">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-person-plus fs-1 text-success"></i>
+                            <h1 class="h4 mt-2 mb-1">Crear cuenta de cliente</h1>
+                            <p class="text-muted small mb-0">Tu cuenta se crea como cliente. Sin credenciales ni roles elegidos a mano.</p>
+                        </div>
+
+                        <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
+
+                        <form id="formRegistro" novalidate>
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label for="txtEmpresa" class="form-label small fw-semibold">Empresa *</label>
+                                    <input type="text" class="form-control" id="txtEmpresa" maxlength="40" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="txtContacto" class="form-label small fw-semibold">Contacto</label>
+                                    <input type="text" class="form-control" id="txtContacto" maxlength="30">
+                                </div>
+                                <div class="col-md-7">
+                                    <label for="txtEmail" class="form-label small fw-semibold">Correo *</label>
+                                    <input type="email" class="form-control" id="txtEmail" maxlength="100" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="txtPassword" class="form-label small fw-semibold">Contraseña *</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="txtPassword" required
+                                               title="Mínimo 8 caracteres, una mayúscula y un número">
+                                        <button class="btn btn-outline-secondary" type="button"
+                                                aria-label="Mostrar contraseña" aria-pressed="false"
+                                                data-password-target="txtPassword"><i class="bi bi-eye"></i></button>
+                                    </div>
+                                    <div class="form-text">8+ caracteres, mayúscula y número.</div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label for="txtDireccion" class="form-label small fw-semibold">Dirección</label>
+                                    <input type="text" class="form-control" id="txtDireccion" maxlength="60">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="txtCiudad" class="form-label small fw-semibold">Ciudad</label>
+                                    <input type="text" class="form-control" id="txtCiudad" maxlength="15">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="txtPais" class="form-label small fw-semibold">País</label>
+                                    <input type="text" class="form-control" id="txtPais" maxlength="15">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="txtTelefono" class="form-label small fw-semibold">Teléfono</label>
+                                    <input type="text" class="form-control" id="txtTelefono" maxlength="24">
+                                </div>
+                                <div class="col-md-4 p-3 rounded-3 bg-light border">
+                                    <label for="txtCaptcha" class="form-label small fw-semibold mb-1">
+                                        <span id="captchaPregunta">Cargando…</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="txtCaptcha" inputmode="numeric"
+                                           maxlength="3" required autocomplete="off">
+                                    <input type="hidden" id="captchaId">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-brand w-100 mt-4" id="btnRegistrar">
+                                <i class="bi bi-check2-circle me-1"></i>Registrarme
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-3 small">
+                            <a href="login.html">Ya tengo cuenta · Iniciar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/registro.js"></script>
+</body>
+
+</html>

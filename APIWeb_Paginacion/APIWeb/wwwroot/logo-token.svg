@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Token Store">
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2d08b"/>
+      <stop offset="0.55" stop-color="#d2a453"/>
+      <stop offset="1" stop-color="#a97c2f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#oro)"/>
+  <circle cx="64" cy="64" r="52" fill="none" stroke="#0d1f24" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="64" cy="64" r="47" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+
+  <!-- bandana pirata -->
+  <path d="M36 45 Q64 25 92 45 L88 57 Q64 45 40 57 Z" fill="#0d1f24"/>
+  <path d="M92 45 L108 38 L101 54 L88 57 Z" fill="#0d1f24"/>
+
+  <!-- calavera -->
+  <path d="M46 52 Q64 43 82 52 Q90 61 87 75 Q84 87 75 89 L75 98 Q64 105 53 98 L53 89 Q44 87 41 75 Q38 61 46 52 Z"
+        fill="#f8f5ec"/>
+  <circle cx="54" cy="69" r="6.5" fill="#0d1f24"/>
+  <circle cx="74" cy="69" r="6.5" fill="#0d1f24"/>
+  <path d="M64 79 L60 85 L68 85 Z" fill="#0d1f24"/>
+  <path d="M55 91 V98 M64 92 V100 M73 91 V98" stroke="#0d1f24" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- espadas cruzadas -->
+  <path d="M28 100 L45 83 M100 100 L83 83" stroke="#0d1f24" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="26" cy="102" r="4" fill="#0d1f24"/>
+  <circle cx="102" cy="102" r="4" fill="#0d1f24"/>
+</svg>

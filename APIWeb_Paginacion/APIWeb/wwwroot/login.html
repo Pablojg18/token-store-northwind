@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión · Token Store</title>
+    <link href="vendor/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/css/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css?v=2" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body class="pagina-auth">
+    <main class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-4 p-sm-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-shop-window fs-1 text-success"></i>
+                            <h1 class="h4 mt-2 mb-1">Token Store</h1>
+                            <p class="text-muted small mb-0">Inicia sesión para continuar</p>
+                        </div>
+
+                        <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
+
+                        <form id="formLogin" novalidate>
+                            <div class="mb-3">
+                                <label for="txtEmail" class="form-label small fw-semibold">Correo</label>
+                                <input type="email" class="form-control" id="txtEmail" required autocomplete="username"
+                                       placeholder="tu@correo.com">
+                            </div>
+                            <div class="mb-3">
+                                <label for="txtPassword" class="form-label small fw-semibold">Contraseña</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="txtPassword" required
+                                           autocomplete="current-password" placeholder="••••••••">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnVerPassword"
+                                            aria-label="Mostrar contraseña" aria-pressed="false"
+                                            data-password-target="txtPassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-3 p-3 rounded-3 bg-light border">
+                                <label class="form-label small fw-semibold mb-1" for="txtCaptcha">
+                                    Verificación: <span id="captchaPregunta">Cargando…</span>
+                                </label>
+                                <input type="text" class="form-control" id="txtCaptcha" inputmode="numeric"
+                                       maxlength="3" required placeholder="Resultado" autocomplete="off">
+                                <input type="hidden" id="captchaId">
+                                <div class="form-text">Captcha local generado por la API.</div>
+                            </div>
+                            <button type="submit" class="btn btn-brand w-100" id="btnEntrar">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Entrar
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-3 small">
+                            <a href="registro.html">Crear cuenta de cliente</a>
+                        </div>
+                        <hr>
+                        <div class="text-center small">
+                            <a href="buscar.html"><i class="bi bi-search me-1"></i>Ver catálogo público</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/login.js"></script>
+</body>
+
+</html>

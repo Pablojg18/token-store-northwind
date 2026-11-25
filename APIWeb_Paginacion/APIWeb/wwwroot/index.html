@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Token Store · Productos (gestión)</title>
+    <link href="vendor/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="vendor/css/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css?v=2" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body data-roles="Empleado,Admin" data-script="js/crud.js">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><i class="bi bi-shop-window"></i><span>Token Store</span></div>
+        <div class="nav-label">Botín y tripulación</div>
+        <nav id="menu" class="nav flex-column gap-1">
+            <a href="home.html" class="nav-link"><i class="bi bi-house-door"></i><span>Inicio</span></a>
+            <a href="buscar.html" class="nav-link"><i class="bi bi-search"></i><span>Buscar tesoros</span></a>
+            <a href="#" class="nav-link active" data-entity="products"><i class="bi bi-box-seam"></i><span>Productos</span></a>
+            <a href="#" class="nav-link" data-entity="categories"><i class="bi bi-tags"></i><span>Categorías</span></a>
+            <a href="#" class="nav-link" data-entity="suppliers"><i class="bi bi-truck"></i><span>Proveedores</span></a>
+            <a href="clientes.html" class="nav-link"><i class="bi bi-people"></i><span>Clientes</span></a>
+            <a href="ventas.html" class="nav-link"><i class="bi bi-receipt"></i><span>Ventas</span></a>
+            <a href="empleados.html" class="nav-link"><i class="bi bi-person-badge"></i><span>Empleados</span></a>
+            <a href="perfil.html" class="nav-link"><i class="bi bi-person-gear"></i><span>Mi perfil</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="sidebar-usuario"><i class="bi bi-person-circle me-1"></i><span id="nombreUsuario">Invitado</span></span>
+            <button class="btn btn-salir btn-sm w-100 mt-2" id="btnCerrarSesion" type="button"
+                    data-roles="Cliente,Empleado,Admin" hidden>
+                <i class="bi bi-box-arrow-right me-1"></i>Abandonar barco
+            </button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-light d-lg-none" id="btnMenu" type="button"><i class="bi bi-list"></i></button>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">Inventario del tesoro · Token Store</span>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="page-head mb-3">
+                <div>
+                    <h1 id="pageTitle">Productos</h1>
+                    <p id="pageSubtitle">Catálogo e inventario de la tienda · gestionado por la tripulación</p>
+                </div>
+                <button class="btn btn-brand" id="btnNuevo" type="button"><i class="bi bi-plus-lg me-1"></i>Nuevo</button>
+            </div>
+
+            <div class="card card-table">
+                <div class="card-body">
+                    <table id="dataTable" class="table table-hover align-middle w-100"></table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal fade" id="entityModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <form id="entityForm" class="needs-validation" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">Registrar</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body"><div class="row g-3" id="formFields"></div></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-brand" id="btnGuardar"><i class="bi bi-check2 me-1"></i>Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+
+    <script src="vendor/js/jquery-3.7.1.min.js"></script>
+    <script src="vendor/js/bootstrap.bundle.min.js"></script>
+    <script src="vendor/js/dataTables.min.js"></script>
+    <script src="vendor/js/dataTables.bootstrap5.min.js"></script>
+    <script src="js/guardia.js"></script>
+</body>
+
+</html>

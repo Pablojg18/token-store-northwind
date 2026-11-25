@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Empleados · Token Store</title>
+    <link href="vendor/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/css/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css?v=2" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body data-roles="Empleado,Admin" data-script="js/empleados.js">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><i class="bi bi-shop-window"></i><span>Token Store</span></div>
+        <div class="nav-label">Navegación</div>
+        <nav id="menu" class="nav flex-column gap-1">
+            <a href="home.html" class="nav-link"><i class="bi bi-house-door"></i><span>Inicio</span></a>
+            <a href="buscar.html" class="nav-link"><i class="bi bi-search"></i><span>Buscar tesoros</span></a>
+            <a href="carrito.html" class="nav-link"><i class="bi bi-cart"></i><span>Mi carrito</span></a>
+            <a href="mis-compras.html" class="nav-link" data-roles="Cliente" hidden><i class="bi bi-receipt"></i><span>Mis compras</span></a>
+            <a href="perfil.html" class="nav-link" data-roles="Cliente,Empleado,Admin" hidden><i class="bi bi-person-gear"></i><span>Mi perfil</span></a>
+            <a href="index.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-box-seam"></i><span>Gestionar productos</span></a>
+            <a href="clientes.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-people"></i><span>Clientes</span></a>
+            <a href="ventas.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-receipt"></i><span>Ventas</span></a>
+            <a href="empleados.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-person-badge"></i><span>Empleados</span></a>
+            <a href="login.html" class="nav-link" data-roles="Invitado"><i class="bi bi-box-arrow-in-right"></i><span>Iniciar sesión</span></a>
+            <a href="registro.html" class="nav-link" data-roles="Invitado"><i class="bi bi-person-plus"></i><span>Crear cuenta</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="sidebar-usuario"><i class="bi bi-person-circle me-1"></i><span id="nombreUsuario">Invitado</span></span>
+            <button class="btn btn-salir btn-sm w-100 mt-2" id="btnCerrarSesion" type="button"
+                    data-roles="Cliente,Empleado,Admin" hidden>
+                <i class="bi bi-box-arrow-right me-1"></i>Abandonar barco
+            </button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-light d-lg-none" id="btnMenu" type="button"><i class="bi bi-list"></i></button>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">Tripulación de la tienda</span>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="page-head mb-3 d-flex justify-content-between align-items-center gap-3">
+                <div>
+                    <h1>Empleados</h1>
+                    <p>Consulta y alta de la tripulación de Token Store.</p>
+                </div>
+                <button class="btn btn-brand" id="btnMostrarFormulario" type="button" data-roles="Admin" hidden>
+                    <i class="bi bi-person-plus me-1"></i>Nuevo tripulante
+                </button>
+            </div>
+
+            <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
+
+            <div class="card card-table mb-4" id="formularioAlta" hidden>
+                <div class="card-body">
+                    <h2 class="h6 mb-3" id="tituloFormulario">Alta de usuario interno</h2>
+                    <form id="formEmpleado" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="txtNombre" class="form-label small">Nombre</label>
+                                <input class="form-control" id="txtNombre" maxlength="10" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="txtApellido" class="form-label small">Apellido</label>
+                                <input class="form-control" id="txtApellido" maxlength="20" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="txtEmail" class="form-label small">Correo</label>
+                                <input type="email" class="form-control" id="txtEmail" maxlength="100" required>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="txtPassword" class="form-label small" id="labelPassword">Contraseña inicial</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="txtPassword" required>
+                                    <button class="btn btn-outline-secondary" type="button"
+                                            aria-label="Mostrar contraseña" aria-pressed="false"
+                                            data-password-target="txtPassword"><i class="bi bi-eye"></i></button>
+                                </div>
+                                <div class="form-text">8+ caracteres, mayúscula y número.</div>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="txtTitulo" class="form-label small">Cargo</label>
+                                <input class="form-control" id="txtTitulo" maxlength="30">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="selRol" class="form-label small">Rol</label>
+                                <select class="form-select" id="selRol">
+                                    <option value="Empleado">Empleado</option>
+                                    <option value="Admin">Administrador</option>
+                                </select>
+                                <div class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="txtTelefono" class="form-label small">Teléfono</label>
+                                <input class="form-control" id="txtTelefono" maxlength="24">
+                                <div class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-brand" id="btnCrear">
+                                <i class="bi bi-check2 me-1"></i>Crear usuario
+                            </button>
+                            <button type="button" class="btn btn-light" id="btnOcultarFormulario">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card card-table">
+                <div class="card-body">
+                    <h2 class="h6">Tripulación registrada</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead>
+                                <tr><th>ID</th><th>Nombre</th><th>Cargo</th><th>Correo</th><th>Teléfono</th><th>Acciones</th></tr>
+                            </thead>
+                            <tbody id="listado"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="vendor/js/bootstrap.bundle.min.js"></script>
+    <script src="js/guardia.js"></script>
+</body>
+
+</html>

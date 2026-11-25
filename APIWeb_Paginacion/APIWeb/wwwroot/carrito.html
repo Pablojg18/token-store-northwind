@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carrito · Token Store</title>
+    <link href="vendor/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/css/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css?v=2" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body data-roles="Invitado" data-script="js/carrito.js">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><i class="bi bi-shop-window"></i><span>Token Store</span></div>
+        <div class="nav-label">Navegación</div>
+        <nav id="menu" class="nav flex-column gap-1">
+            <a href="home.html" class="nav-link"><i class="bi bi-house-door"></i><span>Inicio</span></a>
+            <a href="buscar.html" class="nav-link"><i class="bi bi-search"></i><span>Buscar tesoros</span></a>
+            <a href="carrito.html" class="nav-link"><i class="bi bi-cart"></i><span>Mi carrito</span></a>
+            <a href="mis-compras.html" class="nav-link" data-roles="Cliente" hidden><i class="bi bi-receipt"></i><span>Mis compras</span></a>
+            <a href="perfil.html" class="nav-link" data-roles="Cliente,Empleado,Admin" hidden><i class="bi bi-person-gear"></i><span>Mi perfil</span></a>
+            <a href="index.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-box-seam"></i><span>Gestionar productos</span></a>
+            <a href="clientes.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-people"></i><span>Clientes</span></a>
+            <a href="ventas.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-receipt"></i><span>Ventas</span></a>
+            <a href="empleados.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-person-badge"></i><span>Empleados</span></a>
+            <a href="login.html" class="nav-link" data-roles="Invitado"><i class="bi bi-box-arrow-in-right"></i><span>Iniciar sesión</span></a>
+            <a href="registro.html" class="nav-link" data-roles="Invitado"><i class="bi bi-person-plus"></i><span>Crear cuenta</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="sidebar-usuario"><i class="bi bi-person-circle me-1"></i><span id="nombreUsuario">Invitado</span></span>
+            <button class="btn btn-salir btn-sm w-100 mt-2" id="btnCerrarSesion" type="button"
+                    data-roles="Cliente,Empleado,Admin" hidden>
+                <i class="bi bi-box-arrow-right me-1"></i>Abandonar barco
+            </button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-light d-lg-none" id="btnMenu" type="button"><i class="bi bi-list"></i></button>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small" id="carritoEstado">Tu botín seleccionado</span>
+                <a href="home.html" class="btn btn-outline-success btn-sm" id="btnCarrito">
+                    <i class="bi bi-cart"></i> Carrito <span class="badge text-bg-success" id="cartCount">0</span>
+                </a>
+            </div>
+        </header>
+
+        <section class="content">
+        <div class="page-head mb-3">
+            <div>
+                <h1>Mi carrito</h1>
+                <p>Selecciona productos y confirma tu compra. El precio lo toma la API.</p>
+            </div>
+        </div>
+
+        <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card card-table">
+                    <div class="card-body">
+                        <h2 class="h6">Productos disponibles</h2>
+                        <div id="catalogo" class="grid-productos"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card card-table mb-3">
+                    <div class="card-body">
+                        <h2 class="h6">Tu pedido</h2>
+                        <table class="table table-sm align-middle">
+                            <thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead>
+                            <tbody id="carrito"></tbody>
+                        </table>
+                        <p class="text-end fw-bold" id="total">Total: $0.00</p>
+                        <div class="p-3 mb-3 rounded resumen-compra" id="resumenCompra">
+                            <div class="fw-semibold small mb-1"><i class="bi bi-receipt me-1"></i>Resumen de compra</div>
+                            <div class="small text-muted" id="resumenDetalle">Agrega tesoros para ver el resumen.</div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="chkConfirmar">
+                            <label class="form-check-label small" for="chkConfirmar">
+                                Revisé mi pedido y confirmo la compra
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-brand w-100" id="btnComprar" disabled>
+                            <i class="bi bi-bag-check me-1"></i>Confirmar compra
+                        </button>
+                        <p class="small text-muted mt-2 mb-0" id="avisoCompra"></p>
+                        <p class="small text-muted mt-3 mb-0" id="resultado" hidden></p>
+                    </div>
+                </div>
+
+                <div class="card card-table ticket" id="ticket" hidden>
+                    <div class="card-body" id="ticketContenido"></div>
+                </div>
+            </div>
+        </div>
+        </section>
+    </div>
+
+    <div class="modal fade" id="confirmarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-shield-check me-1"></i>Verifica tu compra</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="confirmarResumen" class="small"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Seguir revisando</button>
+                    <button type="button" class="btn btn-brand" id="btnConfirmarCompra">
+                        <i class="bi bi-bag-check me-1"></i>Sí, confirmar compra
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/js/bootstrap.bundle.min.js"></script>
+    <script src="js/guardia.js"></script>
+</body>
+
+</html>

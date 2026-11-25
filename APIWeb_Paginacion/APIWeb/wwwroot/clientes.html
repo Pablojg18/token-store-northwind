@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clientes · Token Store</title>
+    <link href="vendor/css/bootstrap.min.css" rel="stylesheet">
+    <link href="vendor/css/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="css/estilos.css?v=2" rel="stylesheet">
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+</head>
+
+<body data-roles="Empleado,Admin" data-script="js/clientes.js">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><i class="bi bi-shop-window"></i><span>Token Store</span></div>
+        <div class="nav-label">Navegación</div>
+        <nav id="menu" class="nav flex-column gap-1">
+            <a href="home.html" class="nav-link"><i class="bi bi-house-door"></i><span>Inicio</span></a>
+            <a href="buscar.html" class="nav-link"><i class="bi bi-search"></i><span>Buscar tesoros</span></a>
+            <a href="carrito.html" class="nav-link"><i class="bi bi-cart"></i><span>Mi carrito</span></a>
+            <a href="mis-compras.html" class="nav-link" data-roles="Cliente" hidden><i class="bi bi-receipt"></i><span>Mis compras</span></a>
+            <a href="perfil.html" class="nav-link" data-roles="Cliente,Empleado,Admin" hidden><i class="bi bi-person-gear"></i><span>Mi perfil</span></a>
+            <a href="index.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-box-seam"></i><span>Gestionar productos</span></a>
+            <a href="clientes.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-people"></i><span>Clientes</span></a>
+            <a href="ventas.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-receipt"></i><span>Ventas</span></a>
+            <a href="empleados.html" class="nav-link" data-roles="Empleado,Admin" hidden><i class="bi bi-person-badge"></i><span>Empleados</span></a>
+            <a href="login.html" class="nav-link" data-roles="Invitado"><i class="bi bi-box-arrow-in-right"></i><span>Iniciar sesión</span></a>
+            <a href="registro.html" class="nav-link" data-roles="Invitado"><i class="bi bi-person-plus"></i><span>Crear cuenta</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="sidebar-usuario"><i class="bi bi-person-circle me-1"></i><span id="nombreUsuario">Invitado</span></span>
+            <button class="btn btn-salir btn-sm w-100 mt-2" id="btnCerrarSesion" type="button"
+                    data-roles="Cliente,Empleado,Admin" hidden>
+                <i class="bi bi-box-arrow-right me-1"></i>Abandonar barco
+            </button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-light d-lg-none" id="btnMenu" type="button"><i class="bi bi-list"></i></button>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">Clientes del tesoro</span>
+            </div>
+        </header>
+
+        <section class="content">
+        <div class="page-head mb-3">
+            <div>
+                <h1>Gestión de clientes</h1>
+                <p>La baja lógica conserva los datos y el historial de ventas.</p>
+            </div>
+        </div>
+
+        <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
+
+        <form id="formBuscar" class="barra-busqueda row g-2 align-items-center mb-3">
+            <div class="col-auto flex-grow-1">
+                <input type="text" class="form-control" id="txtBuscar" placeholder="Buscar empresa, contacto o ciudad">
+            </div>
+            <div class="col-auto form-check">
+                <input class="form-check-input" type="checkbox" id="chkInactivos">
+                <label class="form-check-label small" for="chkInactivos">Ver inactivos</label>
+            </div>
+            <div class="col-auto"><button class="btn btn-brand" type="submit">Buscar</button></div>
+        </form>
+
+        <div class="card card-table">
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr><th>ID</th><th>Empresa</th><th>Contacto</th><th>Ciudad</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody id="listado"></tbody>
+                </table>
+            </div>
+        </div>
+        </section>
+    </div>
+
+    <div class="modal fade" id="editarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <form id="formEditar">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Editar cliente</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-8"><label class="form-label small">Empresa</label>
+                            <input class="form-control" id="empresa" maxlength="40" required></div>
+                        <div class="col-md-4"><label class="form-label small">Correo</label>
+                            <input type="email" class="form-control" id="email" maxlength="100"></div>
+                        <div class="col-md-6"><label class="form-label small">Contacto</label>
+                            <input class="form-control" id="contacto" maxlength="30"></div>
+                        <div class="col-md-6"><label class="form-label small">Cargo</label>
+                            <input class="form-control" id="cargo" maxlength="30"></div>
+                        <div class="col-md-6"><label class="form-label small">Dirección</label>
+                            <input class="form-control" id="direccion" maxlength="60"></div>
+                        <div class="col-md-3"><label class="form-label small">Ciudad</label>
+                            <input class="form-control" id="ciudad" maxlength="15"></div>
+                        <div class="col-md-3"><label class="form-label small">País</label>
+                            <input class="form-control" id="pais" maxlength="15"></div>
+                        <div class="col-md-6"><label class="form-label small">Teléfono</label>
+                            <input class="form-control" id="telefono" maxlength="24"></div>
+                        <div class="col-md-6"><label class="form-label small">Fax</label>
+                            <input class="form-control" id="fax" maxlength="24"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-brand" id="btnGuardarCliente">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="formPassword">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Restablecer contraseña</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted mb-3" id="passwordCliente"></p>
+                        <div id="mensajePassword" class="alert py-2 px-3 small" hidden role="alert"></div>
+                        <label for="txtNuevaPassword" class="form-label small fw-semibold">Nueva contraseña</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="txtNuevaPassword" required
+                                   title="Mínimo 8 caracteres, una mayúscula y un número">
+                            <button class="btn btn-outline-secondary" type="button"
+                                    aria-label="Mostrar contraseña" aria-pressed="false"
+                                    data-password-target="txtNuevaPassword"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <div class="form-text">Mínimo 8 caracteres, una mayúscula y un número. También se desbloqueará la cuenta.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-brand" id="btnRestablecer">Restablecer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/js/bootstrap.bundle.min.js"></script>
+    <script src="js/guardia.js"></script>
+</body>
+
+</html>

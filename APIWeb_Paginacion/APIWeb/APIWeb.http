@@ -1,0 +1,33 @@
+@APIWeb_HostAddress = http://localhost:5023
+
+### CRUDProducts
+GET {{APIWeb_HostAddress}}/api/products
+Accept: application/json
+
+### Buscar (página 1, 24 items, hasMore)
+GET {{APIWeb_HostAddress}}/api/products/buscar
+Accept: application/json
+
+### Buscar con filtro
+GET {{APIWeb_HostAddress}}/api/products/buscar?q=chai
+Accept: application/json
+
+### Buscar página 4
+GET {{APIWeb_HostAddress}}/api/products/buscar?p=4
+Accept: application/json
+
+### Buscar página 99 (vacía)
+GET {{APIWeb_HostAddress}}/api/products/buscar?p=99
+Accept: application/json
+
+### Buscar con size manipulado (se limita a 48)
+GET {{APIWeb_HostAddress}}/api/products/buscar?size=9999
+Accept: application/json
+
+### Buscar con p negativo (se trata como página 1)
+GET {{APIWeb_HostAddress}}/api/products/buscar?p=-3
+Accept: application/json
+
+### Categorías
+GET {{APIWeb_HostAddress}}/api/categories
+Accept: application/json

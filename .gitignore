@@ -1,0 +1,21 @@
+# Compilación y artefactos locales
+**/bin/
+**/obj/
+**/node_modules/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Secretos y configuración local (usar variables de entorno en servidor)
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/secrets.json
+
+# Copia legacy que no forma parte del proyecto publicable
+APIWeb_Paginacionff/
+
+# No versionar entregables ni documentos generados
+*.pdf
+*.zip
+*.log
