@@ -122,6 +122,12 @@ document.getElementById("formEmpleado").addEventListener("submit", async event =
                 method: "PUT",
                 body: JSON.stringify(datosComunes)
             });
+            const nuevaPassword = document.getElementById("txtPassword").value;
+            if (nuevaPassword) {
+                await fetchAutenticado(`/api/auth/empleados/${editandoId}/password`, {
+                    method: "PATCH", body: JSON.stringify({ password: nuevaPassword })
+                });
+            }
         } else {
             const rol = document.getElementById("selRol").value;
             datos = await fetchAutenticado(

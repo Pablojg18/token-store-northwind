@@ -4,11 +4,11 @@
  */
 "use strict";
 
-(function () {
+(async function () {
     const roles = (document.body.dataset.roles || "")
         .split(",").map(r => r.trim()).filter(Boolean);
 
-    if (!protegerPagina(roles)) return;
+    if (!await protegerPagina(roles)) return;
 
     const script = document.body.dataset.script;
     if (script) {

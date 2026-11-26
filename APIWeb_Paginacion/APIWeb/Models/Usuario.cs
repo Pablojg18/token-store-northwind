@@ -12,6 +12,9 @@ public partial class Usuario
 
     public string PasswordHash { get; set; } = null!;
 
+    // Cambia al cerrar sesiones, cambiar clave, desactivar o reactivar la cuenta.
+    public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
+
     public string Rol { get; set; } = null!;
 
     public string? CustomerId { get; set; }

@@ -23,7 +23,7 @@ public class SuppliersController : ControllerBase
 
     // GET: api/suppliers
     [HttpGet]
-    [AllowAnonymous]
+    [Authorize(Roles = "Empleado,Admin")]
     public async Task<IActionResult> Listar() => Ok(await _db.Suppliers.AsNoTracking()
         .OrderBy(s => s.CompanyName)
         .Select(s => new
@@ -41,7 +41,7 @@ public class SuppliersController : ControllerBase
 
     // GET: api/suppliers/5
     [HttpGet("{id:int}")]
-    [AllowAnonymous]
+    [Authorize(Roles = "Empleado,Admin")]
     public async Task<IActionResult> Detalle(int id)
     {
         var proveedor = await _db.Suppliers.AsNoTracking()

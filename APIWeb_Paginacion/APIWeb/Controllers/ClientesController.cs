@@ -142,7 +142,11 @@ public sealed class ClientesController : ControllerBase
             throw new ReglaNegocioException("No puedes dar de baja tu propia cuenta.", 409);
 
         cliente.Activo = false;
-        if (usuario is not null) usuario.Activo = false;
+        if (usuario is not null)
+        {
+            usuario.Activo = false;
+            usuario.SecurityStamp = Guid.NewGuid().ToString("N");
+        }
 
         await _db.SaveChangesAsync();
         return Ok(new { exito = true, mensaje = "Cliente dado de baja. Sus ventas se conservan." });
@@ -158,15 +162,15 @@ public sealed class ClientesController : ControllerBase
             return NotFound(new { exito = false, mensaje = "El cliente no tiene una cuenta asociada." });
 
         usuario.PasswordHash = _hasher.HashPassword(usuario, dto.Password);
+        usuario.SecurityStamp = Guid.NewGuid().ToString("N");
         usuario.IntentosFallidos = 0;
         usuario.BloqueadoHasta = null;
-        usuario.Activo = true;
 
         await _db.SaveChangesAsync();
         return Ok(new
         {
             exito = true,
-            mensaje = "Contraseña restablecida. El cliente ya puede iniciar sesión."
+            mensaje = "Contraseña restablecida. La baja del cliente, si existe, se conserva."
         });
     }
 
@@ -184,6 +188,7 @@ public sealed class ClientesController : ControllerBase
         if (usuario is not null)
         {
             usuario.Activo = true;
+            usuario.SecurityStamp = Guid.NewGuid().ToString("N");
             usuario.IntentosFallidos = 0;
             usuario.BloqueadoHasta = null;
         }

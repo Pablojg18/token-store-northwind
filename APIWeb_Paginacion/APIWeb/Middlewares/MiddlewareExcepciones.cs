@@ -1,4 +1,6 @@
 using APIWeb.Servicios;
+using Microsoft.EntityFrameworkCore;
+using MySql.Data.MySqlClient;
 
 namespace APIWeb.Middlewares;
 
@@ -26,6 +28,18 @@ public sealed class MiddlewareExcepciones
         catch (ReglaNegocioException ex)
         {
             await Responder(contexto, ex.StatusCode, ex.Message);
+        }
+        catch (DbUpdateException ex) when (ex.GetBaseException() is MySqlException { Number: 1062 })
+        {
+            await Responder(contexto, 409, "Ya existe un registro con esos datos. Revisa los campos únicos.");
+        }
+        catch (Exception ex) when (ex.GetBaseException() is MySqlException { Number: 1213 or 1205 })
+        {
+            await Responder(contexto, 409, "Los datos cambiaron durante la operación. Actualiza e intenta de nuevo.");
+        }
+        catch (DbUpdateException ex) when (ex.GetBaseException() is MySqlException { Number: 1451 or 1452 })
+        {
+            await Responder(contexto, 409, "No se puede completar la operación porque hay registros relacionados.");
         }
         catch (Exception ex)
         {

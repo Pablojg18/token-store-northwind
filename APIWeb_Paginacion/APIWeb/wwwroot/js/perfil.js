@@ -117,6 +117,7 @@ formPassword.addEventListener("submit", async event => {
         formPassword.reset();
         formPassword.classList.remove("was-validated");
         mostrarMensaje("mensajePassword", datos.mensaje, "success");
+        await cerrarSesion();
     } catch (error) {
         mostrarMensaje("mensajePassword", error.message, "danger");
         marcarErrores(error, formPassword);

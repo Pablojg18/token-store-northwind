@@ -22,7 +22,8 @@ public sealed class ProductoGuardarDto
     [SinHtml]
     public string? QuantityPerUnit { get; set; }
 
-    [Range(0, double.MaxValue, ErrorMessage = "El precio no puede ser negativo.")]
+    [Required(ErrorMessage = "El precio es obligatorio.")]
+    [Range(0.01, 999999999999999, ErrorMessage = "El precio debe ser mayor que cero.")]
     public decimal? UnitPrice { get; set; }
 
     [Range(0, int.MaxValue, ErrorMessage = "Las existencias no pueden ser negativas.")]

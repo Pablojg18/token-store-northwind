@@ -57,7 +57,7 @@ const entities = {
             { name: "city", label: "Ciudad", type: "text", maxLength: 15 },
             { name: "country", label: "País", type: "text", maxLength: 15 },
             { name: "phone", label: "Teléfono", type: "text", maxLength: 24 },
-            { name: "homePage", label: "Sitio web", type: "url", maxLength: 500, table: false }
+            { name: "homePage", label: "Sitio web (opcional)", type: "text", website: true, placeholder: "https://empresa.com", help: "Dirección de la página del proveedor. Puedes escribir empresa.com o dejarlo vacío.", maxLength: 500, table: false }
         ]
     }
 };
@@ -122,7 +122,9 @@ function ajaxPromesa(url, metodo = "GET", cuerpo = null) {
                 return;
             }
             if (xhr.status < 200 || xhr.status >= 300) {
-                reject(new Error("No se pudo completar la operación (HTTP " + xhr.status + ")."));
+                let mensaje = "No se pudo completar la operación (HTTP " + xhr.status + ").";
+                try { mensaje = JSON.parse(xhr.responseText).mensaje || mensaje; } catch (_) {}
+                reject(new Error(mensaje));
                 return;
             }
             try {
@@ -149,6 +151,7 @@ function cargarCategorias(callback, forzar = false) {
             return data;
         })
         .catch(error => {
+            optionsCache.categories = null;
             mostrarToast(error.message, "danger");
             if (callback) callback([]);
             return [];
@@ -167,6 +170,7 @@ function cargarProveedores(callback, forzar = false) {
             return data;
         })
         .catch(error => {
+            optionsCache.suppliers = null;
             mostrarToast(error.message, "danger");
             if (callback) callback([]);
             return [];
@@ -314,12 +318,13 @@ function campoFormulario(field) {
             requerido,
             field.maxLength ? `maxlength="${field.maxLength}"` : "",
             field.step ? `step="${field.step}"` : "",
+            field.placeholder ? `placeholder="${escapeHtml(field.placeholder)}"` : "",
             field.min !== undefined ? `min="${field.min}"` : ""
         ].filter(Boolean).join(" ");
         control = `<input ${attrs}>`;
     }
 
-    return `<div class="${claseCol}">${label}${control}<div class="invalid-feedback">Completa este campo correctamente.</div></div>`;
+    return `<div class="${claseCol}">${label}${control}${field.help ? `<div class="form-text">${escapeHtml(field.help)}</div>` : ""}<div class="invalid-feedback">${field.website ? "Escribe un sitio web válido, como https://empresa.com, o deja el campo vacío." : "Completa este campo correctamente."}</div></div>`;
 }
 
 function abrirModal(keys = null) {
@@ -327,6 +332,10 @@ function abrirModal(keys = null) {
     editingKey = keys;
 
     const preparar = () => {
+        if (currentKey === "products" && (!Array.isArray(optionsCache.suppliers) || !Array.isArray(optionsCache.categories))) {
+            mostrarToast("No se pudieron cargar proveedores o categorías. No se abrió la edición para evitar perder la relación del producto. Intenta de nuevo.", "danger");
+            return;
+        }
         document.getElementById("modalTitle").textContent =
             keys ? "Editar · " + entity.title : "Nuevo · " + entity.title;
         formFields.innerHTML = entity.fields.map(campoFormulario).join("");
@@ -341,6 +350,9 @@ function abrirModal(keys = null) {
                 entity.key.every(k => String(row[k]) === String(keys[k]))
             )?.[field.name] : undefined;
 
+            if (field.type === "select" && value != null && !Array.from(input.options).some(o => o.value === String(value))) {
+                input.add(new Option("Selección actual (#" + value + ")", String(value)));
+            }
             if (field.type === "checkbox") input.checked = Boolean(value);
             else if (field.type === "date") input.value = value ? String(value).substring(0, 10) : "";
             else input.value = value ?? "";
@@ -380,6 +392,20 @@ function urlElemento(entity, keys) {
 
 async function guardar(event) {
     event.preventDefault();
+    entities[currentKey].fields.filter(f => f.website).forEach(field => {
+        const input = form.elements[field.name];
+        input.setCustomValidity("");
+        let value = input.value.trim();
+        if (!value) return;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = "https://" + value;
+        try {
+            const url = new URL(value);
+            if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".") || url.username || url.password) throw new Error();
+            input.value = url.href;
+        } catch (_) {
+            input.setCustomValidity("Escribe un sitio web válido, como https://empresa.com, o deja el campo vacío.");
+        }
+    });
     if (!form.checkValidity()) {
         form.classList.add("was-validated");
         return;
@@ -477,10 +503,15 @@ document.querySelector(".card-table").addEventListener("click", event => {
 });
 
 form.addEventListener("submit", guardar);
+form.addEventListener("input", event => { event.target.setCustomValidity?.(""); });
 
 // La portada puede abrir directamente un producto en edición (?editar=ID).
-const idProductoEditar = new URLSearchParams(window.location.search).get("editar");
-mostrarEntidad("products", datos => {
+const parametrosGestion = new URLSearchParams(window.location.search);
+const idProductoEditar = parametrosGestion.get("editar");
+const entidadSolicitada = parametrosGestion.get("entidad");
+const entidadInicial = !idProductoEditar && ["categories", "suppliers"].includes(entidadSolicitada)
+    ? entidadSolicitada : "products";
+mostrarEntidad(entidadInicial, datos => {
     if (!idProductoEditar) return;
     const existe = datos.some(row => String(row.productId) === String(idProductoEditar));
     if (existe) abrirModal({ productId: Number(idProductoEditar) });

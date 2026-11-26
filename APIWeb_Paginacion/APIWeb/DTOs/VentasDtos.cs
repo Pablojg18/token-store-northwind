@@ -6,6 +6,7 @@ public sealed class VentaCrearDto
 {
     [Required(ErrorMessage = "Indica al menos un producto.")]
     [MinLength(1, ErrorMessage = "Indica al menos un producto.")]
+    [MaxLength(100, ErrorMessage = "La venta no puede tener más de 100 productos distintos.")]
     public List<ItemVentaDto> Items { get; set; } = new();
 
     // Solo lo usa Empleado/Admin para vender a nombre de un cliente.

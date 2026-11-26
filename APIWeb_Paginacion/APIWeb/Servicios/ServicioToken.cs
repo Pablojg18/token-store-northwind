@@ -25,8 +25,8 @@ public sealed class ServicioToken
         var claims = new List<Claim>
         {
             new("sub", usuario.Id.ToString()),
-            new("email", usuario.Email),
-            new("role", usuario.Rol)
+            new("role", usuario.Rol),
+            new("ver", usuario.SecurityStamp)
         };
 
         if (!string.IsNullOrWhiteSpace(usuario.CustomerId))

@@ -69,7 +69,7 @@ public sealed class AuthController : ControllerBase
 
         var cliente = new Customer
         {
-            CustomerId = await GenerarCustomerId(dto.Empresa),
+            CustomerId = await GenerarCustomerId(),
             CompanyName = dto.Empresa.Trim(),
             ContactName = dto.Contacto?.Trim(),
             Address = dto.Direccion?.Trim(),
@@ -119,7 +119,9 @@ public sealed class AuthController : ControllerBase
             });
 
         var email = dto.Email.Trim().ToLowerInvariant();
-        var usuario = await _db.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
+        await using var tx = await _db.Database.BeginTransactionAsync();
+        var usuario = await _db.Usuarios.FromSqlInterpolated(
+            $"SELECT * FROM Usuarios WHERE Email = {email} FOR UPDATE").FirstOrDefaultAsync();
 
         // Mensaje genérico: no revelamos si el correo existe.
         if (usuario is null)
@@ -141,6 +143,7 @@ public sealed class AuthController : ControllerBase
             {
                 usuario.Activo = false;
                 await _db.SaveChangesAsync();
+            await tx.CommitAsync();
                 return StatusCode(StatusCodes.Status403Forbidden,
                     new { exito = false, mensaje = "Tu cuenta está desactivada. Contacta al administrador." });
             }
@@ -161,7 +164,6 @@ public sealed class AuthController : ControllerBase
             // El bloqueo ya venció: empezamos de cero para no re-bloquear con un solo fallo.
             usuario.IntentosFallidos = 0;
             usuario.BloqueadoHasta = null;
-            await _db.SaveChangesAsync();
         }
 
         if (_hasher.VerifyHashedPassword(usuario, usuario.PasswordHash, dto.Password)
@@ -171,6 +173,7 @@ public sealed class AuthController : ControllerBase
             var bloqueado = usuario.IntentosFallidos >= 3;
             if (bloqueado) usuario.BloqueadoHasta = _reloj.AhoraLocal.AddMinutes(15);
             await _db.SaveChangesAsync();
+            await tx.CommitAsync();
 
             return bloqueado
                 ? StatusCode(StatusCodes.Status423Locked, new
@@ -189,8 +192,10 @@ public sealed class AuthController : ControllerBase
         usuario.IntentosFallidos = 0;
         usuario.BloqueadoHasta = null;
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
 
         var (token, minutos) = _token.Crear(usuario);
+        SeguridadSesion.GuardarCookie(Response, token, minutos);
         return Ok(new
         {
             exito = true,
@@ -342,11 +347,41 @@ public sealed class AuthController : ControllerBase
         }
 
         usuario.PasswordHash = _hasher.HashPassword(usuario, dto.Password);
+        usuario.SecurityStamp = Guid.NewGuid().ToString("N");
         usuario.IntentosFallidos = 0;
         usuario.BloqueadoHasta = null;
         await _db.SaveChangesAsync();
 
-        return Ok(new { exito = true, mensaje = "Contraseña actualizada correctamente." });
+        SeguridadSesion.BorrarCookie(Response);
+        return Ok(new { exito = true, mensaje = "Contraseña actualizada. Inicia sesión de nuevo." });
+    }
+
+    [HttpPost("logout")]
+    [Authorize]
+    public async Task<IActionResult> Logout()
+    {
+        var usuario = await UsuarioActual();
+        if (usuario is not null)
+        {
+            usuario.SecurityStamp = Guid.NewGuid().ToString("N");
+            await _db.SaveChangesAsync();
+        }
+        SeguridadSesion.BorrarCookie(Response);
+        return Ok(new { exito = true, mensaje = "Sesiones cerradas correctamente." });
+    }
+
+    [HttpPatch("empleados/{employeeId:int}/password")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> RestablecerPasswordEmpleado(int employeeId, [FromBody] CambiarPasswordDto dto)
+    {
+        var usuario = await _db.Usuarios.SingleOrDefaultAsync(u => u.EmployeeId == employeeId);
+        if (usuario is null) return NotFound(new { exito = false, mensaje = "El empleado no tiene cuenta asociada." });
+        usuario.PasswordHash = _hasher.HashPassword(usuario, dto.Password);
+        usuario.SecurityStamp = Guid.NewGuid().ToString("N");
+        usuario.IntentosFallidos = 0;
+        usuario.BloqueadoHasta = null;
+        await _db.SaveChangesAsync();
+        return Ok(new { exito = true, mensaje = "Contraseña restablecida. El empleado debe iniciar sesión de nuevo." });
     }
 
     private async Task<Usuario?> UsuarioActual()
@@ -474,21 +509,15 @@ public sealed class AuthController : ControllerBase
         return usuario.Email.Split('@')[0];
     }
 
-    private async Task<string> GenerarCustomerId(string empresa)
+    private async Task<string> GenerarCustomerId()
     {
-        // CustomerID es varchar(5): 3 caracteres de la empresa + 2 dígitos.
-        var prefijo = new string(empresa.ToUpperInvariant()
-            .Where(char.IsLetterOrDigit)
-            .Take(3)
-            .ToArray()).PadRight(3, 'X');
-
-        for (var intento = 0; intento < 50; intento++)
+        // 36^5 combinaciones; no limita a 90 clientes con el mismo prefijo.
+        for (var intento = 0; intento < 20; intento++)
         {
-            var candidato = prefijo + Random.Shared.Next(10, 100).ToString();
-            if (!await _db.Customers.AnyAsync(c => c.CustomerId == candidato))
-                return candidato;
+            var candidato = System.Security.Cryptography.RandomNumberGenerator.GetString(
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 5);
+            if (!await _db.Customers.AnyAsync(c => c.CustomerId == candidato)) return candidato;
         }
-
-        throw new ReglaNegocioException("No se pudo generar un identificador de cliente único.", 500);
+        throw new ReglaNegocioException("No se pudo generar el identificador. Intenta registrarte de nuevo.", 409);
     }
 }

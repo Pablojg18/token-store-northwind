@@ -193,7 +193,7 @@ public partial class ContextoBD : DbContext
 
             entity.HasIndex(e => e.CategoryId, "CategoryID");
 
-            entity.HasIndex(e => e.ProductName, "ProductName");
+            entity.HasIndex(e => e.ProductName, "ProductName").IsUnique();
 
             entity.HasIndex(e => e.SupplierId, "SupplierID");
 
@@ -232,6 +232,9 @@ public partial class ContextoBD : DbContext
 
             entity.Property(e => e.Email).HasMaxLength(100);
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
+            entity.Property(e => e.SecurityStamp).HasMaxLength(32).IsRequired();
+            entity.HasOne<Customer>().WithMany().HasForeignKey(e => e.CustomerId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Employee>().WithMany().HasForeignKey(e => e.EmployeeId).OnDelete(DeleteBehavior.Restrict);
             entity.Property(e => e.Rol).HasMaxLength(20);
             entity.Property(e => e.CustomerId)
                 .HasMaxLength(5)
@@ -258,7 +261,7 @@ public partial class ContextoBD : DbContext
 
             entity.ToTable("suppliers");
 
-            entity.HasIndex(e => e.CompanyName, "CompanyName");
+            entity.HasIndex(e => e.CompanyName, "CompanyName").IsUnique();
 
             entity.HasIndex(e => e.PostalCode, "PostalCode");
 

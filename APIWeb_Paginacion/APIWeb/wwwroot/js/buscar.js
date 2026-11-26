@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Buscador de Token Store: misma experiencia que la portada (categorías,
  * 12 tesoros por página y botón "Cargar más"), con filtro por texto.
  * Mantiene el carrito en sessionStorage y protege la compra en la API.
@@ -38,35 +38,37 @@ function guardarCarritoBuscar(carrito) {
     actualizarContadorBuscar();
 }
 
-function agregarAlCarritoBuscar(producto) {
+function agregarAlCarritoBuscar(producto, cantidad = 1) {
+    cantidad = Number(cantidad);
     const stock = producto.unitsInStock ?? 0;
-    if (producto.discontinued || stock <= 0) {
-        mostrarMensaje("mensajeBuscar", "Este tesoro no está disponible ahora mismo.", "warning");
-        return;
-    }
-
     const carrito = leerCarritoBuscar();
     const linea = carrito.find(item => item.productId === producto.productId);
-    if (linea) {
-        if (linea.cantidad >= stock) {
-            mostrarMensaje("mensajeBuscar", `Solo hay ${stock} unidades de ${producto.productName}.`, "warning");
-            return;
+    let error = "";
+    if (!Number.isInteger(cantidad) || cantidad < 1) error = "Elige una cantidad entera de al menos 1.";
+    else if (producto.discontinued || stock <= 0) error = "Este producto no está disponible.";
+    else if ((linea?.cantidad ?? 0) + cantidad > stock) {
+        const disponibles = Math.max(0, stock - (linea?.cantidad ?? 0));
+        const avisoStock = `Solo hay ${stock} unidades de ${producto.productName}.`;
+        if (disponibles === 0) error = avisoStock;
+        else {
+            const aceptar = window.confirm(`${avisoStock}\n¿Quieres agregar las ${disponibles} unidades disponibles?`);
+            if (!aceptar) return false;
+            cantidad = disponibles;
         }
-        linea.cantidad++;
-    } else {
-        carrito.push({
-            productId: producto.productId,
-            nombre: producto.productName,
-            precio: Number(producto.unitPrice ?? 0),
-            cantidad: 1,
-            stock
-        });
     }
+    if (error) {
+        mostrarMensaje("mensajeBuscar", error, "warning");
+        notificarCarrito(error, "warning");
+        return false;
+    }
+    if (linea) linea.cantidad += cantidad;
+    else carrito.push({ productId: producto.productId, nombre: producto.productName,
+        precio: Number(producto.unitPrice ?? 0), cantidad, stock });
     guardarCarritoBuscar(carrito);
-    const aviso = obtenerToken()
-        ? `${producto.productName} agregado al carrito.`
-        : `${producto.productName} agregado al carrito. Inicia sesión cuando quieras pagar.`;
+    const aviso = `${cantidad} × ${producto.productName} agregado al carrito.`;
     mostrarMensaje("mensajeBuscar", aviso, "success");
+    notificarCarrito(aviso);
+    return true;
 }
 
 function crearTarjeta(producto) {
@@ -124,9 +126,12 @@ function crearTarjeta(producto) {
             window.location.href = "index.html?editar=" + encodeURIComponent(producto.productId);
         });
     } else {
+        const cantidad = crearSelectorCantidad(producto);
+        acciones.appendChild(cantidad.etiqueta);
+        acciones.classList.add("selector-cantidad");
         accion.textContent = "Agregar";
         accion.disabled = producto.discontinued || (producto.unitsInStock ?? 0) <= 0;
-        accion.addEventListener("click", () => agregarAlCarritoBuscar(producto));
+        accion.addEventListener("click", () => agregarAlCarritoBuscar(producto, cantidad.input.value));
     }
 
     acciones.append(ver, accion);
@@ -161,6 +166,10 @@ async function abrirDetalle(id) {
         boton.textContent = esPersonal() ? "Editar producto" : "Agregar al carrito";
         boton.disabled = !esPersonal() &&
             (producto.discontinued || (producto.unitsInStock ?? 0) <= 0);
+        const cantidadDetalle = document.getElementById("cantidadDetalle");
+        cantidadDetalle.value = "1";
+        cantidadDetalle.max = String(Math.max(1, producto.unitsInStock ?? 0));
+        cantidadDetalle.parentElement.hidden = esPersonal();
         modalDetalle.show();
     } catch (error) {
         mostrarMensaje("mensajeBuscar", error.message, "danger");
@@ -261,8 +270,7 @@ document.getElementById("btnAccionDetalle").addEventListener("click", () => {
         window.location.href = "index.html?editar=" + encodeURIComponent(productoDetalle.productId);
         return;
     }
-    agregarAlCarritoBuscar(productoDetalle);
-    modalDetalle.hide();
+    if (agregarAlCarritoBuscar(productoDetalle, document.getElementById("cantidadDetalle").value)) modalDetalle.hide();
 });
 
 actualizarContadorBuscar();

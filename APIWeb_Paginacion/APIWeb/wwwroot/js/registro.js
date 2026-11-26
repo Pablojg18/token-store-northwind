@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 const formRegistro = document.getElementById("formRegistro");
 const botonRegistrar = document.getElementById("btnRegistrar");
@@ -19,6 +19,8 @@ formRegistro.addEventListener("submit", async event => {
     event.preventDefault();
     if (!formRegistro.checkValidity()) {
         formRegistro.classList.add("was-validated");
+        mostrarMensaje("mensaje", "Completa los campos obligatorios y la verificación antes de continuar.", "warning");
+        formRegistro.querySelector(":invalid")?.focus();
         return;
     }
 

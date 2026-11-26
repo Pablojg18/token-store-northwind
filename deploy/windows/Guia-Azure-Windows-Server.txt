@@ -1,0 +1,160 @@
+TOKEN STORE: PUBLICACIÓN EN AZURE CON WINDOWS SERVER + IIS
+Actualizado el 26 de noviembre de 2026
+
+ESTADO Y ALCANCE
+La instalación existente está publicada en https://memo67.xyz/ sobre Azure Windows Server con IIS, MySQL y certificado HTTPS gestionado por win-acme. La base activa es nwind_completa. Esta guía describe también una instalación NUEVA: no repitas la creación de esquema, migración ni administrador inicial sobre el servidor actual. El paquete contiene API y frontend y no requiere Live Server, Node ni Visual Studio en la VM.
+
+ARCHIVOS QUE VAS A USAR
+- tokenstore-windows.zip: publicación win-x64 dependiente de .NET 10.
+- Configurar-IIS.ps1 y Configurar-Aplicacion.ps1: están dentro del ZIP y también en deploy/windows del repositorio.
+- Repositorio local: C:\Users\Marlon\Documents\7mo\proyect
+No subas usuarios.txt, appsettings.Development.json, respaldos de BD ni la carpeta completa del repositorio al sitio IIS.
+
+1. CREAR LA MÁQUINA VIRTUAL
+En https://portal.azure.com crea un grupo de recursos y una máquina virtual Windows Server con interfaz gráfica (Desktop Experience), por ejemplo Windows Server 2022 Datacenter o una versión soportada disponible en tu región. Usa una VM x64; el ZIP está publicado para win-x64.
+Elige una capacidad adecuada para Windows Server y MySQL; considera al menos 4 GB de RAM para la demostración. Revisa el precio que muestra Azure y tu crédito antes de crearla; no se presupone que sea gratis.
+Configura una IP pública estática. Guarda las credenciales de administrador de la VM de forma privada.
+En Redes / NSG permite:
+- TCP 80 desde Internet: validación y renovación del certificado, y redirección a HTTPS.
+- TCP 443 desde Internet: acceso normal a la tienda.
+- TCP 3389 exclusivamente desde tu IP pública actual para RDP, o usa Azure Bastion.
+No abras MySQL 3306 ni puertos de desarrollo como 7214/7443 al público.
+Conéctate por Escritorio remoto desde la opción Conectar de la VM. Haz los pasos siguientes DENTRO de la VM salvo que se indique tu PC.
+Guía oficial de la VM: https://learn.microsoft.com/azure/virtual-machines/windows/quick-create-portal
+
+2. INSTALAR IIS Y .NET
+Abre Windows PowerShell COMO ADMINISTRADOR dentro de la VM y ejecuta:
+
+Install-WindowsFeature Web-Server, Web-Mgmt-Console -IncludeManagementTools
+
+Después instala el Hosting Bundle de ASP.NET Core .NET 10 x64 desde la página oficial. Elige Hosting Bundle, no solamente SDK ni Desktop Runtime:
+https://dotnet.microsoft.com/download/dotnet/10.0
+Instálalo DESPUÉS de IIS. Si lo instalaste antes, ejecuta de nuevo el instalador y repara la instalación. Reinicia la VM cuando el instalador lo solicite.
+Verifica:
+
+dotnet --list-runtimes
+
+Deben aparecer Microsoft.NETCore.App 10.0.x y Microsoft.AspNetCore.App 10.0.x. Usa una revisión mantenida de .NET 10 (como mínimo compatible con las dependencias 10.0.12 del proyecto).
+Referencia: https://learn.microsoft.com/aspnet/core/host-and-deploy/iis/?view=aspnetcore-10.0
+
+3. INSTALAR MYSQL Y CREAR LA BASE
+Instala MySQL Community Server desde https://dev.mysql.com/downloads/mysql/ y ejecuta MySQL Configurator. Puedes usar la rama 8.4 LTS; la validación local se realizó con MySQL 8.0.
+Configúralo como servicio de Windows, inicio automático y acceso local. Establece una clave root fuerte y distinta de las cuentas de la tienda. No habilites acceso público a MySQL.
+Guía del instalador: https://dev.mysql.com/doc/refman/8.4/en/windows-installation.html
+Abre el cliente MySQL como root (ajusta la versión/ruta instalada):
+
+& 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe' -uroot -p
+
+En el cliente MySQL ejecuta estos comandos; sustituye CLAVE_MYSQL_APP antes de ejecutar. No uses literalmente ese texto:
+
+CREATE DATABASE nwind CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'tokenstore'@'localhost' IDENTIFIED BY 'CLAVE_MYSQL_APP';
+GRANT SELECT, INSERT, UPDATE ON nwind.* TO 'tokenstore'@'localhost';
+
+La cuenta de la aplicación no recibe permisos para borrar filas ni cambiar tablas. El inicializador utilizará una conexión de mantenimiento separada. El proyecto puede crear todas las tablas necesarias: no necesitas buscar una Northwind incompleta ni ejecutar primero el antiguo script incremental.
+Si quieres llevar el catálogo actual, usa MySQL Workbench en tu PC: Server / Data Export, selecciona nwind y solamente categories, suppliers y products, y exporta estructura y datos a un archivo privado. Copia ese archivo a la VM y usa Server / Data Import sobre la base nueva nwind ANTES del paso 6. El inicializador completará las demás tablas; omite -Demo si importaste el catálogo. Las cuentas de producción se crearán nuevas, sin trasladar usuarios.txt. Si en el futuro migras usuarios y ventas completos, preserva esas cuentas mediante mantenimiento y no vuelvas a crear el administrador inicial sobre una base que ya lo contiene. No publiques archivos SQL en wwwroot.
+
+4. OBTENER Y CONFIGURAR EL DOMINIO
+Antes de comprar, compara el precio TOTAL del primer año y el de renovación, con impuestos, en registradores como:
+- https://porkbun.com/products/domains
+- https://www.cloudflare.com/products/registrar/
+El más barato depende del nombre, extensión, disponibilidad y promociones al momento de pagar; esta guía no presupone un precio fijo. Para cumplir "adquirir un dominio", un subdominio gratuito de Azure no sustituye esa compra si el profesor exige un dominio propio.
+Configura un registro DNS tipo A:
+Nombre: @
+Valor: IP pública estática de la VM
+Usaremos un solo nombre principal, por ejemplo mitienda.tld. Sustituye mitienda.tld en TODOS los pasos por tu nombre real. No añadas www hasta configurar su DNS, AllowedHosts y certificado.
+Desde tu PC verifica:
+
+Resolve-DnsName mitienda.tld
+
+Debe resolver a la IP de la VM. No crees un registro AAAA si la VM no dispone de IPv6 funcionando. Si usas un proxy DNS/CDN, comienza con DNS directo para simplificar la validación del certificado.
+
+5. COPIAR LA PUBLICACIÓN A LA VM
+Copia tokenstore-windows.zip por tu canal privado habitual (por ejemplo carpeta/unidad local compartida en la conexión RDP). Dentro de la VM extrae su CONTENIDO directamente en:
+C:\Sites\TokenStore
+Deben quedar allí APIWeb.dll, web.config, appsettings.json, wwwroot y los dos scripts. Evita una carpeta anidada extra.
+En PowerShell elevado dentro de la VM:
+
+Set-Location C:\Sites\TokenStore
+.\Configurar-IIS.ps1 -Domain mitienda.tld
+
+El script crea el sitio y el application pool TokenStore, configura "No Managed Code" y concede lectura a la identidad del pool. No instala software ni abre puertos del firewall. Si tu política de ejecución impide scripts, firma o revisa los scripts mediante el procedimiento permitido por tu organización; no desactives las protecciones del equipo.
+En Firewall de Windows permite tráfico entrante TCP 80 y 443 si IIS no creó las reglas necesarias. Mantén RDP restringido en el NSG y firewall.
+
+6. CONFIGURAR SECRETOS, ESQUEMA Y PRIMER ADMINISTRADOR
+En la misma consola:
+
+.\Configurar-Aplicacion.ps1 -Domain mitienda.tld -Demo
+
+El script solicita de forma privada:
+A) Cadena de conexión del usuario de aplicación:
+Server=localhost;Port=3306;Database=nwind;User Id=tokenstore;Password=TU_CLAVE_MYSQL_APP;
+B) Cadena de mantenimiento, usada solamente por los comandos de inicialización:
+Server=localhost;Port=3306;Database=nwind;User Id=root;Password=TU_CLAVE_ROOT;
+C) Correo, nombre, apellido y contraseña del administrador inicial.
+La contraseña del administrador debe tener entre 8 y 128 caracteres, una mayúscula y un número. El nombre admite 10 caracteres y el apellido 20.
+El script genera una clave JWT aleatoria, guarda appsettings.Production.json con ACL restringida a Administradores, SYSTEM y lectura del pool IIS, crea/completa el esquema, crea al administrador JUNTO CON su registro de empleado y limpia las variables temporales. La contraseña de mantenimiento no queda guardada en el archivo de configuración.
+-Demo crea tres productos ficticios únicamente si el catálogo está vacío. Omítelo si ya restauraste tu catálogo real.
+No hay contraseñas conocidas ni un administrador predeterminado en el paquete. El resto de administradores y empleados se crea desde la sección Empleados al iniciar sesión como Admin. Los clientes se registran desde la página pública.
+Si ya existe un administrador válido, el comando inicial se niega a crear otro: esa alta debe hacerse desde el panel.
+Si una configuración inicial se interrumpe, el script conserva el archivo privado y no lo sobrescribe. Corrige la causa; para completar manualmente usa los comandos de mantenimiento descritos en el README del repositorio, ejecutándolos dentro de la carpeta publicada y con las variables privadas correspondientes. No borres la base para volver a intentarlo.
+
+7. INSTALAR EL CERTIFICADO HTTPS
+Descarga win-acme desde su sitio oficial https://www.win-acme.com/ y extráelo en una ubicación permanente, por ejemplo C:\Tools\win-acme. No lo dejes en una carpeta temporal ni dentro de wwwroot.
+Asegúrate de que el DNS ya apunta a la VM y los puertos 80/443 están abiertos en Azure y Windows.
+Ejecuta wacs.exe como administrador. Elige crear un certificado para un sitio IIS y selecciona TokenStore y tu dominio real. Utiliza validación HTTP y permite que instale el certificado y el binding HTTPS 443 de IIS. Los nombres exactos del menú pueden variar según la versión.
+Acepta personalmente las condiciones del emisor cuando corresponda. win-acme puede solicitar un correo de contacto.
+Confirma en Administrador de IIS / TokenStore / Enlaces:
+- http, puerto 80, host mitienda.tld
+- https, puerto 443, host mitienda.tld, certificado válido para ese nombre; SNI si corresponde.
+No actives "Require SSL" en IIS para todo el sitio: deja que la aplicación redirija HTTP a HTTPS y permite la validación HTTP del certificado.
+El cliente configura renovaciones mediante una tarea programada. Verifica que existe y que su última ejecución es correcta; conserva su carpeta y el puerto de validación. No compres un certificado de pago solo por este proyecto: puedes usar Let's Encrypt a través de win-acme.
+Referencias:
+https://www.win-acme.com/manual/getting-started
+https://www.win-acme.com/manual/automatic-renewal
+
+8. COMPROBAR DESDE OTRA COMPUTADORA
+Abre https://mitienda.tld/ desde una computadora fuera de la VM. Debe cargar sin advertencia de certificado. Si aparece una advertencia, corrige DNS, fecha del servidor, cadena o binding del certificado; no la ignores como solución.
+En PowerShell de tu PC (SIN omitir validación de certificado):
+
+Invoke-WebRequest https://mitienda.tld/api/salud
+curl.exe -I http://mitienda.tld/
+curl.exe -I https://mitienda.tld/
+curl.exe -i https://mitienda.tld/api/products
+curl.exe -I https://mitienda.tld/index.html
+
+Resultados esperados:
+- Salud: 200 y JSON con exito=true.
+- HTTP: redirección a HTTPS.
+- HTTPS: X-Frame-Options: DENY, CSP con frame-ancestors 'none', y Strict-Transport-Security.
+- API protegida sin token: 401 y mensaje JSON.
+- HTML administrativo sin sesión: redirección a login.html.
+En el navegador inicia sesión con el Admin que creaste. Crea un empleado, crea un cliente desde registro público y realiza una venta. Comprueba que el cliente solo ve sus ventas, que un empleado no puede dar de alta personal y que un producto descontinuado no se vende.
+Tras tres contraseñas erróneas válidamente enviadas con captcha, la cuenta queda bloqueada 15 minutos.
+Comprueba baja y reactivación: la venta se conserva y el token anterior deja de funcionar inmediatamente. Un cambio de contraseña también exige volver a iniciar sesión.
+El JWT de la API viaja por Bearer; una cookie Secure/HttpOnly se usa exclusivamente para autorizar la navegación a HTML protegido. La API no acepta esa cookie para operaciones que modifican datos.
+
+9. REUNIR EVIDENCIAS PARA LA REVISIÓN
+Guarda capturas de: URL HTTPS y datos del certificado, sitio IIS, VM y reglas de red, DNS y comprobante de dominio, roles y altas de empleados, venta registrada, baja lógica, 401/403, intento de venta de descontinuado y bloqueo al tercer intento. No muestres claves, tokens completos, usuarios.txt ni contraseñas de MySQL.
+En esta instalación ya se verificaron publicación, dominio y HTTPS. Al trasladar el sistema a otra VM, vuelve a verificar estos puntos; el ZIP por sí solo no acredita el estado del nuevo servidor.
+
+10. ACTUALIZAR LA APP Y HACER RESPALDOS
+En tu PC, para producir un paquete nuevo desde el repositorio:
+
+Set-Location C:\Users\Marlon\Documents\7mo\proyect
+.\deploy\windows\Publicar-Windows.ps1 -OutputDirectory C:\Ruta\Nueva\tokenstore-windows
+
+El script exige una carpeta de salida vacía y genera el ZIP a su lado. No subas solamente la versión antigua de GitHub: las correcciones actuales son locales hasta que decidas hacer commit/push.
+Antes de actualizar la VM, respalda la BD con mysqldump y protege la exportación fuera de la carpeta web. Conserva appsettings.Production.json con su ACL y su clave JWT. Guarda también el ZIP anterior.
+Detén el pool de IIS durante la copia de archivos; reemplaza los archivos publicados sin borrar ni sobrescribir la configuración privada. Si hay cambios de esquema, respalda y ejecuta --inicializar-bd con la conexión de mantenimiento, nunca automáticamente desde una petición web. Inicia de nuevo el pool y verifica salud, login y una lectura autorizada.
+No uses root como usuario permanente de la aplicación. No ejecutes la batería de regresión contra la BD real: crea usuarios, productos y ventas de prueba y está destinada a una base desechable.
+
+PROBLEMAS FRECUENTES
+500.30 / no arranca: revisa el Visor de eventos, Hosting Bundle .NET 10, cadena MySQL y clave JWT. Confirma que el pool puede leer appsettings.Production.json. No actives errores detallados hacia Internet.
+500.31: revisa los runtimes instalados y la arquitectura win-x64.
+400 Invalid Hostname: AllowedHosts debe coincidir con el dominio usado. No uses '*' para ocultar una configuración DNS incorrecta.
+No emite certificado: comprueba DNS, puertos 80/443, que no exista un AAAA incorrecto y que otro servicio no ocupe el desafío HTTP.
+401 después de actualizar o cambiar clave: inicia sesión otra vez; los tokens viejos deben dejar de ser válidos.
+No conecta a MySQL: comprueba servicio, puerto y credenciales; no soluciones el problema abriendo 3306 a Internet.
+RDP deja de funcionar: puede haber cambiado tu IP pública; actualiza únicamente el origen permitido para 3389.
+La VM apagada implica sitio fuera de línea. Revisa cargos de cómputo, disco, IP y copias de seguridad en Azure; configura un presupuesto con alertas.

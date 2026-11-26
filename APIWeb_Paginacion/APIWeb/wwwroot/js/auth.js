@@ -41,8 +41,13 @@ function obtenerNombre() {
     return sessionStorage.getItem(CLAVE_NOMBRE) || "";
 }
 
-function cerrarSesion(conConfirmacion = false) {
+async function cerrarSesion(conConfirmacion = false) {
     if (conConfirmacion && !confirm("¿Abandonar el barco? Cerraremos tu sesión actual.")) return;
+    const token = obtenerToken();
+    if (token) {
+        try { await fetch(apiBase() + "/api/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }); }
+        catch { /* La cookie de navegación también caduca y se valida en el servidor. */ }
+    }
     [CLAVE_TOKEN, CLAVE_ROL, CLAVE_NOMBRE].forEach(c => sessionStorage.removeItem(c));
     window.location.href = "home.html";
 }
@@ -59,7 +64,7 @@ function tokenVencido() {
 }
 
 /** Devuelve false y redirige si la página requiere otro rol. */
-function protegerPagina(rolesPermitidos = []) {
+async function protegerPagina(rolesPermitidos = []) {
     // "Invitado" permite entrar sin sesión; la compra sigue exigiendo login.
     const permiteInvitado = rolesPermitidos.includes("Invitado");
     const sinSesion = tokenVencido();
@@ -71,7 +76,17 @@ function protegerPagina(rolesPermitidos = []) {
         return false;
     }
 
-    const rol = sinSesion ? "" : obtenerRol();
+    let rol = "";
+    if (!sinSesion) {
+        try {
+            const respuesta = await fetch(apiBase() + "/api/auth/perfil", { headers: headersAutenticados() });
+            if (!respuesta.ok) { await cerrarSesion(); return false; }
+            const perfil = await respuesta.json();
+            rol = perfil.rol;
+            sessionStorage.setItem(CLAVE_ROL, rol);
+            sessionStorage.setItem(CLAVE_NOMBRE, perfil.nombre || "");
+        } catch { window.location.href = "login.html"; return false; }
+    }
     if (rolesPermitidos.length && !permiteInvitado && !rolesPermitidos.includes(rol)) {
         window.location.href = "acceso-denegado.html";
         return false;
@@ -190,6 +205,29 @@ async function fetchAutenticado(url, opciones = {}) {
 
 /** Muestra u oculta enlaces según el rol; "Invitado" aparece solo sin sesión. */
 function configurarMenu(rol) {
+    const menu = document.getElementById("menu");
+    if (menu && !menu.querySelector('[data-entity="categories"]')) {
+        const referencia = menu.querySelector('a[href="index.html"]');
+        let anterior = referencia;
+        for (const [entidad, titulo, icono] of [
+            ["categories", "Categorías", "bi-tags"],
+            ["suppliers", "Proveedores", "bi-truck"]
+        ]) {
+            const enlace = document.createElement("a");
+            enlace.href = "index.html?entidad=" + entidad;
+            enlace.className = "nav-link";
+            enlace.dataset.roles = "Admin";
+            enlace.hidden = true;
+            const imagen = document.createElement("i");
+            imagen.className = "bi " + icono;
+            const texto = document.createElement("span");
+            texto.textContent = titulo;
+            enlace.append(imagen, texto);
+            if (anterior) anterior.after(enlace);
+            else menu.appendChild(enlace);
+            anterior = enlace;
+        }
+    }
     const haySesion = Boolean(obtenerToken());
     document.querySelectorAll("body *[data-roles]").forEach(elemento => {
         const permitidos = (elemento.dataset.roles || "").split(",").map(r => r.trim()).filter(Boolean);
@@ -285,3 +323,37 @@ window.AuthTokenStore = {
     configurarMenu, aplicarErrores, mostrarMensaje, irAlInicioSegunRol,
     esPersonal, formatearFechaToken, exigirSesionParaComprar
 };
+
+
+// Controles compartidos del carrito: cantidades explícitas y confirmación visible.
+function crearSelectorCantidad(producto) {
+    const etiqueta = document.createElement("label");
+    etiqueta.textContent = "Cantidad ";
+    const input = document.createElement("input");
+    input.type = "number";
+    input.className = "form-control form-control-sm";
+    input.min = "1";
+    input.max = String(Math.max(1, producto.unitsInStock ?? 0));
+    input.step = "1";
+    input.value = "1";
+    input.required = true;
+    input.setAttribute("aria-label", "Cantidad de " + producto.productName);
+    etiqueta.appendChild(input);
+    return { etiqueta, input };
+}
+
+function notificarCarrito(texto, tipo = "success") {
+    let aviso = document.getElementById("avisoCarritoGlobal");
+    if (!aviso) {
+        aviso = document.createElement("div");
+        aviso.id = "avisoCarritoGlobal";
+        aviso.setAttribute("role", "status");
+        aviso.setAttribute("aria-live", "polite");
+        document.body.appendChild(aviso);
+    }
+    aviso.className = "alert aviso-carrito alert-" + tipo;
+    aviso.textContent = texto;
+    aviso.hidden = false;
+    clearTimeout(notificarCarrito.temporizador);
+    notificarCarrito.temporizador = setTimeout(() => { aviso.hidden = true; }, 4500);
+}

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Carrito de Token Store. Los invitados pueden llenarlo; la sesión se pide
  * solo al confirmar la compra. Antes de registrar la venta se muestra un
  * resumen y una verificación, y al terminar se imprime un ticket.
@@ -36,32 +36,37 @@ function actualizarContador() {
     if (contador) contador.textContent = leerCarrito().reduce((suma, linea) => suma + linea.cantidad, 0);
 }
 
-function agregarAlCarrito(producto) {
+function agregarAlCarrito(producto, cantidad = 1) {
+    cantidad = Number(cantidad);
     const stock = producto.unitsInStock ?? 0;
-    if (producto.discontinued || stock <= 0) {
-        mostrarMensaje("mensaje", "Este tesoro no está disponible ahora mismo.", "warning");
-        return;
-    }
-
     const carrito = leerCarrito();
     const linea = carrito.find(item => item.productId === producto.productId);
-    if (linea) {
-        if (linea.cantidad >= stock) {
-            mostrarMensaje("mensaje", `Solo hay ${stock} unidades de ${producto.productName}.`, "warning");
-            return;
+    let error = "";
+    if (!Number.isInteger(cantidad) || cantidad < 1) error = "Elige una cantidad entera de al menos 1.";
+    else if (producto.discontinued || stock <= 0) error = "Este producto no está disponible.";
+    else if ((linea?.cantidad ?? 0) + cantidad > stock) {
+        const disponibles = Math.max(0, stock - (linea?.cantidad ?? 0));
+        const avisoStock = `Solo hay ${stock} unidades de ${producto.productName}.`;
+        if (disponibles === 0) error = avisoStock;
+        else {
+            const aceptar = window.confirm(`${avisoStock}\n¿Quieres agregar las ${disponibles} unidades disponibles?`);
+            if (!aceptar) return false;
+            cantidad = disponibles;
         }
-        linea.cantidad++;
-    } else {
-        carrito.push({
-            productId: producto.productId,
-            nombre: producto.productName,
-            precio: Number(producto.unitPrice ?? 0),
-            cantidad: 1,
-            stock
-        });
     }
+    if (error) {
+        mostrarMensaje("mensaje", error, "warning");
+        notificarCarrito(error, "warning");
+        return false;
+    }
+    if (linea) linea.cantidad += cantidad;
+    else carrito.push({ productId: producto.productId, nombre: producto.productName,
+        precio: Number(producto.unitPrice ?? 0), cantidad, stock });
     guardarCarrito(carrito);
-    mostrarMensaje("mensaje", `${producto.productName} agregado al carrito.`, "success");
+    const aviso = `${cantidad} × ${producto.productName} agregado al carrito.`;
+    mostrarMensaje("mensaje", aviso, "success");
+    notificarCarrito(aviso);
+    return true;
 }
 
 function crearBotonCatalogo(producto) {
@@ -76,9 +81,14 @@ function crearBotonCatalogo(producto) {
             window.location.href = "index.html?editar=" + encodeURIComponent(producto.productId);
         });
     } else {
+        const grupo = document.createElement("div");
+        grupo.className = "selector-cantidad";
+        const cantidad = crearSelectorCantidad(producto);
         boton.textContent = "Agregar";
         boton.disabled = producto.discontinued || (producto.unitsInStock ?? 0) <= 0;
-        boton.addEventListener("click", () => agregarAlCarrito(producto));
+        boton.addEventListener("click", () => agregarAlCarrito(producto, cantidad.input.value));
+        grupo.append(cantidad.etiqueta, boton);
+        return grupo;
     }
     return boton;
 }
@@ -87,6 +97,7 @@ function pintarCatalogo() {
     catalogo.replaceChildren();
     productos
         .filter(p => !p.discontinued && (p.unitsInStock ?? 0) > 0)
+        .slice(0, 4)
         .forEach(producto => {
             const tarjeta = document.createElement("div");
             tarjeta.className = "card-producto";

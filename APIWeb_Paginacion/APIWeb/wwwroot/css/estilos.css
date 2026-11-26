@@ -1,4 +1,4 @@
-/* Se muestra desde auth.js solo si la página no está dentro de un iframe. */
+﻿/* Se muestra desde auth.js solo si la página no está dentro de un iframe. */
 html { display: none; }
 
 /* Bootstrap usa display con !important: el atributo hidden debe ganar. */
@@ -576,3 +576,23 @@ h1, h2, h3, h4, h5, h6 {
     .grid-productos { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: .8rem; }
     .card-producto { padding: .85rem; }
 }
+
+/* Un formato válido no confirma credenciales: solo se resaltan errores. */
+.pagina-auth .was-validated .form-control:valid,
+.pagina-auth .form-control.is-valid {
+    border-color: var(--bs-border-color);
+    background-image: none;
+    padding-right: .75rem;
+}
+.pagina-auth .was-validated .form-control:valid:focus,
+.pagina-auth .form-control.is-valid:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25);
+}
+.aviso-carrito {
+    position: fixed; top: 1rem; left: 50%; transform: translateX(-50%);
+    z-index: 1100; width: min(90vw, 30rem); box-shadow: 0 .25rem 1rem #0003;
+}
+.selector-cantidad { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.selector-cantidad label { font-size: .8rem; margin-bottom: 0; }
+.selector-cantidad input { width: 5rem; }

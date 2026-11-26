@@ -42,8 +42,9 @@ public sealed class VentasController : ControllerBase
                 EsPersonal ? "Indica el cliente de la venta." : "Tu cuenta no tiene un cliente asociado.",
                 EsPersonal ? 400 : 403);
 
-        var cliente = await _db.Customers.AsNoTracking()
-            .FirstOrDefaultAsync(c => c.CustomerId == clienteId);
+        await using var tx = await _db.Database.BeginTransactionAsync();
+        var cliente = await _db.Customers.FromSqlInterpolated(
+            $"SELECT * FROM customers WHERE CustomerID = {clienteId} FOR UPDATE").AsNoTracking().FirstOrDefaultAsync();
         if (cliente is null)
             throw new ReglaNegocioException("El cliente no existe.", 404);
         if (!cliente.Activo)
@@ -56,12 +57,12 @@ public sealed class VentasController : ControllerBase
 
         if (dto.Items is null || dto.Items.Count == 0)
             throw new ReglaNegocioException("Indica al menos un producto.", 400);
+        if (dto.Items.Any(i => i is null))
+            throw new ReglaNegocioException("Cada producto de la venta debe ser válido.", 400);
 
         var ids = dto.Items.Select(i => i.ProductId).ToList();
         if (ids.Count != ids.Distinct().Count())
             throw new ReglaNegocioException("No repitas productos en la misma venta. Agrupa la cantidad.", 400);
-
-        await using var tx = await _db.Database.BeginTransactionAsync();
 
         var productos = await _db.Products.AsNoTracking()
             .Where(p => ids.Contains(p.ProductId))
@@ -74,6 +75,8 @@ public sealed class VentasController : ControllerBase
                 throw new ReglaNegocioException($"El producto {item.ProductId} no existe.", 404);
             if (producto.Discontinued == true)
                 throw new ReglaNegocioException($"El producto {producto.ProductName} ya no está disponible.");
+            if (producto.UnitPrice is null or <= 0)
+                throw new ReglaNegocioException($"El producto {producto.ProductName} no tiene un precio válido.");
             if ((producto.UnitsInStock ?? 0) < item.Cantidad)
                 throw new ReglaNegocioException(
                     $"Stock insuficiente para {producto.ProductName}. Disponible: {producto.UnitsInStock ?? 0}.");
@@ -113,11 +116,11 @@ public sealed class VentasController : ControllerBase
         foreach (var (producto, cantidad) in lineas)
         {
             var afectadas = await _db.Database.ExecuteSqlInterpolatedAsync(
-                $"UPDATE products SET UnitsInStock = UnitsInStock - {cantidad} WHERE ProductID = {producto.ProductId} AND UnitsInStock >= {cantidad}");
+                $"UPDATE products SET UnitsInStock = UnitsInStock - {cantidad} WHERE ProductID = {producto.ProductId} AND UnitsInStock >= {cantidad} AND Discontinued = 0 AND UnitPrice = {producto.UnitPrice}");
 
             if (afectadas == 0)
                 throw new ReglaNegocioException(
-                    $"El stock de {producto.ProductName} cambió. Revisa la cantidad disponible.");
+                    $"La disponibilidad o el precio de {producto.ProductName} cambió. Actualiza el carrito.");
         }
 
         await _db.Orders.AddAsync(orden);

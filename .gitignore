@@ -11,6 +11,11 @@
 **/appsettings.Development.json
 **/appsettings.Local.json
 **/secrets.json
+usuarios.txt
+**/*.env
+**/appsettings.Production.json
+artifacts/
+**/__pycache__/
 
 # Copia legacy que no forma parte del proyecto publicable
 APIWeb_Paginacionff/

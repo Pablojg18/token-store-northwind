@@ -1,4 +1,4 @@
-"use strict";
+﻿"use strict";
 
 const formLogin = document.getElementById("formLogin");
 const botonEntrar = document.getElementById("btnEntrar");
@@ -19,6 +19,8 @@ formLogin.addEventListener("submit", async event => {
     event.preventDefault();
     if (!formLogin.checkValidity()) {
         formLogin.classList.add("was-validated");
+        mostrarMensaje("mensaje", "Completa los campos obligatorios y la verificación antes de continuar.", "warning");
+        formLogin.querySelector(":invalid")?.focus();
         return;
     }
 

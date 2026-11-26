@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -21,7 +21,7 @@
                         <div class="text-center mb-4">
                             <i class="bi bi-person-plus fs-1 text-success"></i>
                             <h1 class="h4 mt-2 mb-1">Crear cuenta de cliente</h1>
-                            <p class="text-muted small mb-0">Tu cuenta se crea como cliente. Sin credenciales ni roles elegidos a mano.</p>
+                            <p class="text-muted small mb-0">Completa tus datos para crear tu cuenta.</p>
                         </div>
 
                         <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
@@ -33,17 +33,18 @@
                                     <input type="text" class="form-control" id="txtEmpresa" maxlength="40" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="txtContacto" class="form-label small fw-semibold">Contacto</label>
-                                    <input type="text" class="form-control" id="txtContacto" maxlength="30">
+                                    <label for="txtContacto" class="form-label small fw-semibold">Tu nombre completo *</label>
+                                    <input type="text" class="form-control" id="txtContacto" maxlength="30" required>
                                 </div>
                                 <div class="col-md-7">
                                     <label for="txtEmail" class="form-label small fw-semibold">Correo *</label>
                                     <input type="email" class="form-control" id="txtEmail" maxlength="100" required>
+                                    <div class="form-text">Este correo será tu usuario para iniciar sesión.</div>
                                 </div>
                                 <div class="col-md-5">
                                     <label for="txtPassword" class="form-label small fw-semibold">Contraseña *</label>
                                     <div class="input-group">
-                                        <input type="password" class="form-control" id="txtPassword" required
+                                        <input type="password" class="form-control" id="txtPassword" minlength="8" maxlength="128" pattern="(?=.*[A-Z])(?=.*[0-9]).{8,}" required
                                                title="Mínimo 8 caracteres, una mayúscula y un número">
                                         <button class="btn btn-outline-secondary" type="button"
                                                 aria-label="Mostrar contraseña" aria-pressed="false"
@@ -52,20 +53,20 @@
                                     <div class="form-text">8+ caracteres, mayúscula y número.</div>
                                 </div>
                                 <div class="col-md-8">
-                                    <label for="txtDireccion" class="form-label small fw-semibold">Dirección</label>
-                                    <input type="text" class="form-control" id="txtDireccion" maxlength="60">
+                                    <label for="txtDireccion" class="form-label small fw-semibold">Dirección *</label>
+                                    <input type="text" class="form-control" id="txtDireccion" maxlength="60" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="txtCiudad" class="form-label small fw-semibold">Ciudad</label>
-                                    <input type="text" class="form-control" id="txtCiudad" maxlength="15">
+                                    <label for="txtCiudad" class="form-label small fw-semibold">Ciudad *</label>
+                                    <input type="text" class="form-control" id="txtCiudad" maxlength="15" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="txtPais" class="form-label small fw-semibold">País</label>
-                                    <input type="text" class="form-control" id="txtPais" maxlength="15">
+                                    <label for="txtPais" class="form-label small fw-semibold">País *</label>
+                                    <input type="text" class="form-control" id="txtPais" maxlength="15" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="txtTelefono" class="form-label small fw-semibold">Teléfono</label>
-                                    <input type="text" class="form-control" id="txtTelefono" maxlength="24">
+                                    <label for="txtTelefono" class="form-label small fw-semibold">Teléfono *</label>
+                                    <input type="text" class="form-control" id="txtTelefono" maxlength="24" required>
                                 </div>
                                 <div class="col-md-4 p-3 rounded-3 bg-light border">
                                     <label for="txtCaptcha" class="form-label small fw-semibold mb-1">

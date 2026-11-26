@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
 
 namespace APIWeb.Servicios;
 
@@ -16,18 +17,13 @@ public sealed class ServicioCaptcha
     }
 
     private readonly ConcurrentDictionary<string, Desafio> _desafios = new();
-    private static readonly Random Aleatorio = new();
 
     public (string Id, string Pregunta) Crear()
     {
         Limpiar();
 
-        int a, b;
-        lock (Aleatorio)
-        {
-            a = Aleatorio.Next(2, 10);
-            b = Aleatorio.Next(2, 10);
-        }
+        var a = RandomNumberGenerator.GetInt32(2, 10);
+        var b = RandomNumberGenerator.GetInt32(2, 10);
 
         var id = Guid.NewGuid().ToString("N");
         _desafios[id] = new Desafio
