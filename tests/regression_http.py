@@ -17,6 +17,8 @@ class Client:
     def req(self,path,method='GET',body=None,bearer=True,extra=None):
         headers=dict(extra or {})
         if bearer and self.token: headers['Authorization']='Bearer '+self.token
+        if path == '/api/auth/registro' and body is not None:
+            body = {**dict(contacto='Audit',direccion='Calle prueba',ciudad='Morelia',pais='Mexico',telefono='5555555555'), **body}
         if body is not None: headers['Content-Type']='application/json'
         req=urllib.request.Request(BASE+path,data=None if body is None else json.dumps(body).encode(),headers=headers,method=method)
         try: response=self.http.open(req,timeout=30)
@@ -110,6 +112,7 @@ def run():
     expect('baja logica cliente',admin.req('/api/clientes/'+ca,'DELETE'),200)
     expect('token revocado inmediatamente',a.req('/api/ventas/mias'),401)
     expect('URL tras baja',a.req('/perfil.html',bearer=False),302)
+    expect('cuenta inactiva no revelada con clave incorrecta',a.login(emaila,'ClaveIncorrecta123!'),401)
     expect('cliente inactivo no login',a.login(emaila,password),403)
     expect('reactivar cliente',admin.req('/api/clientes/'+ca+'/reactivar','PATCH'),200)
     a.token=old; expect('reactivar no restaura token viejo',a.req('/api/ventas/mias'),401)

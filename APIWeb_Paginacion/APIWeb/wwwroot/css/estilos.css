@@ -546,7 +546,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media print {
     .sidebar, .topbar, .page-head, #catalogo, #carrito,
-    #resumenCompra, #chkConfirmar, #btnComprar, .ticket button { display: none !important; }
+    #resumenCompra, #chkConfirmar, #btnComprar, #historialCompras, .ticket button { display: none !important; }
     .main { margin-left: 0; }
     .content { padding: 0; }
     .ticket { border: 1px solid #000; }

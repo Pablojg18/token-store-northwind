@@ -128,27 +128,6 @@ public sealed class AuthController : ControllerBase
             return Unauthorized(new { exito = false, mensaje = "Correo o contraseña incorrectos." });
 
 
-        if (!usuario.Activo)
-            return StatusCode(StatusCodes.Status403Forbidden,
-                new { exito = false, mensaje = "Tu cuenta está desactivada. Contacta al administrador." });
-
-        if (!string.IsNullOrWhiteSpace(usuario.CustomerId))
-        {
-            var clienteActivo = await _db.Customers
-                .Where(c => c.CustomerId == usuario.CustomerId)
-                .Select(c => (bool?)c.Activo)
-                .FirstOrDefaultAsync();
-
-            if (clienteActivo != true)
-            {
-                usuario.Activo = false;
-                await _db.SaveChangesAsync();
-            await tx.CommitAsync();
-                return StatusCode(StatusCodes.Status403Forbidden,
-                    new { exito = false, mensaje = "Tu cuenta está desactivada. Contacta al administrador." });
-            }
-        }
-
         if (usuario.BloqueadoHasta.HasValue)
         {
             if (usuario.BloqueadoHasta.Value > _reloj.AhoraLocal)
@@ -187,6 +166,28 @@ public sealed class AuthController : ControllerBase
                     // Mensaje idéntico al de correo inexistente: no filtramos si la cuenta existe.
                     mensaje = "Correo o contraseña incorrectos."
                 });
+        }
+
+        // No revelar el estado de una cuenta sin comprobar antes la contraseña.
+        if (!usuario.Activo)
+            return StatusCode(StatusCodes.Status403Forbidden,
+                new { exito = false, mensaje = "Tu cuenta está desactivada. Contacta al administrador." });
+
+        if (!string.IsNullOrWhiteSpace(usuario.CustomerId))
+        {
+            var clienteActivo = await _db.Customers
+                .Where(c => c.CustomerId == usuario.CustomerId)
+                .Select(c => (bool?)c.Activo)
+                .FirstOrDefaultAsync();
+
+            if (clienteActivo != true)
+            {
+                usuario.Activo = false;
+                await _db.SaveChangesAsync();
+            await tx.CommitAsync();
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { exito = false, mensaje = "Tu cuenta está desactivada. Contacta al administrador." });
+            }
         }
 
         usuario.IntentosFallidos = 0;

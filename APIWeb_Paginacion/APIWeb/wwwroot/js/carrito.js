@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Carrito de Token Store. Los invitados pueden llenarlo; la sesión se pide
  * solo al confirmar la compra. Antes de registrar la venta se muestra un
  * resumen y una verificación, y al terminar se imprime un ticket.
@@ -223,57 +223,6 @@ async function cargarPerfil() {
     }
 }
 
-function mostrarTicket(venta) {
-    const contenedor = document.getElementById("ticketContenido");
-    contenedor.replaceChildren();
-
-    const titulo = document.createElement("h2");
-    titulo.className = "h6";
-    titulo.textContent = `Ticket #${venta.ventaId}`;
-    contenedor.appendChild(titulo);
-
-    const lista = document.createElement("dl");
-    lista.className = "row mb-2 small";
-    [
-        ["Fecha", formatearFechaToken(venta)],
-        ["Cliente", venta.cliente || "—"],
-        ["Correo", venta.correo || "—"],
-        ["Entrega", venta.direccionEnvio || "—"]
-    ].forEach(([etiqueta, valor]) => {
-        const dt = document.createElement("dt");
-        dt.className = "col-sm-4";
-        dt.textContent = etiqueta;
-        const dd = document.createElement("dd");
-        dd.className = "col-sm-8";
-        dd.textContent = valor;
-        lista.append(dt, dd);
-    });
-    contenedor.appendChild(lista);
-
-    const items = document.createElement("ul");
-    items.className = "list-unstyled small mb-2";
-    (venta.items || []).forEach(item => {
-        const li = document.createElement("li");
-        li.textContent = `${item.cantidad} × ${item.producto} — ${money(item.subtotal)}`;
-        items.appendChild(li);
-    });
-    contenedor.appendChild(items);
-
-    const totalTicket = document.createElement("p");
-    totalTicket.className = "fw-bold text-end";
-    totalTicket.textContent = "Total: " + money(venta.total);
-    contenedor.appendChild(totalTicket);
-
-    const imprimir = document.createElement("button");
-    imprimir.type = "button";
-    imprimir.className = "btn btn-outline-secondary btn-sm";
-    imprimir.textContent = "Guardar / imprimir ticket";
-    imprimir.addEventListener("click", () => window.print());
-    contenedor.appendChild(imprimir);
-
-    document.getElementById("ticket").hidden = false;
-}
-
 botonComprar.addEventListener("click", () => {
     const carrito = leerCarrito();
     if (!carrito.length || esPersonal() || !checkConfirmar.checked) return;
@@ -318,7 +267,7 @@ document.getElementById("btnConfirmarCompra").addEventListener("click", async ()
         resultado.textContent = `Venta #${venta.ventaId} registrada. Total: ${money(venta.total)}`;
         resultado.hidden = false;
         mostrarMensaje("mensaje", datos.mensaje, "success");
-        mostrarTicket(venta);
+        window.location.href = "mis-compras.html?ticket=" + encodeURIComponent(venta.ventaId);
         await cargarProductos();
     } catch (error) {
         mostrarMensaje("mensaje", error.message, "danger");

@@ -1,10 +1,11 @@
-﻿using APIWeb.Data;
+using APIWeb.Data;
 using APIWeb.DTOs;
 using APIWeb.Models;
 using APIWeb.Servicios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MySql.Data.MySqlClient;
 
 namespace APIWeb.Controllers;
 
@@ -64,7 +65,7 @@ public class CategoriesController : ControllerBase
         {
             await _db.SaveChangesAsync();
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (ex.GetBaseException() is MySqlException { Number: 1062 })
         {
             return Conflict(new { exito = false, mensaje = "No se pudo crear la categoría. El nombre ya existe." });
         }
@@ -93,7 +94,7 @@ public class CategoriesController : ControllerBase
         {
             await _db.SaveChangesAsync();
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (ex.GetBaseException() is MySqlException { Number: 1062 })
         {
             return Conflict(new { exito = false, mensaje = "No se pudo actualizar la categoría. El nombre ya existe." });
         }

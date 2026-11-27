@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using APIWeb.Models;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +37,8 @@ public partial class ContextoBD : DbContext
             entity.HasKey(e => e.CategoryId).HasName("PRIMARY");
 
             entity.ToTable("categories");
+            // El catálogo no utiliza imágenes binarias y algunas importaciones no incluyen Picture.
+            entity.Ignore(e => e.Picture);
 
             entity.HasIndex(e => e.CategoryName, "CategoryName").IsUnique();
 

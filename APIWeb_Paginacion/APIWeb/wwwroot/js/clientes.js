@@ -11,7 +11,9 @@ function crearBoton(clase, icono, titulo, alPulsar) {
     boton.type = "button";
     boton.className = "btn btn-sm " + clase;
     boton.title = titulo;
-    boton.innerHTML = `<i class="bi ${icono}"></i>`;
+    boton.setAttribute("aria-label", titulo);
+    boton.innerHTML = `<i class="bi ${icono}" aria-hidden="true"></i>`;
+    boton.appendChild(document.createTextNode(" " + titulo));
     boton.addEventListener("click", alPulsar);
     return boton;
 }
@@ -34,13 +36,6 @@ async function cargar() {
                 celda.textContent = valor;
                 fila.appendChild(celda);
             });
-
-            const estado = document.createElement("td");
-            const insignia = document.createElement("span");
-            insignia.className = "badge " + (cliente.activo ? "text-bg-success" : "text-bg-secondary");
-            insignia.textContent = cliente.activo ? "Activo" : "Inactivo";
-            estado.appendChild(insignia);
-            fila.appendChild(estado);
 
             const acciones = document.createElement("td");
             acciones.className = "text-end";
@@ -177,4 +172,5 @@ document.getElementById("formBuscar").addEventListener("submit", event => {
     cargar();
 });
 
+document.getElementById("chkInactivos").addEventListener("change", cargar);
 cargar();

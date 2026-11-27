@@ -50,19 +50,22 @@
         <div class="page-head mb-3">
             <div>
                 <h1>Mis compras</h1>
-                <p>Solo se muestran las ventas asociadas al cliente del token.</p>
+                <p>Consulta tus compras y vuelve a descargar o imprimir sus tickets.</p>
             </div>
         </div>
 
         <div id="mensaje" class="alert py-2 px-3 small" hidden role="alert"></div>
 
-        <div class="card card-table">
+        <div class="card card-table" id="historialCompras">
             <div class="card-body">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th>Venta</th><th>Fecha</th><th>Productos</th><th class="text-end">Total</th></tr></thead>
+                    <thead><tr><th>Venta</th><th>Fecha</th><th>Productos</th><th class="text-end">Total</th><th>Ticket</th></tr></thead>
                     <tbody id="listado"></tbody>
                 </table>
             </div>
+        </div>
+        <div class="card card-table ticket mt-3" id="ticket" hidden>
+            <div class="card-body" id="ticketContenido"></div>
         </div>
         </section>
     </div>
